@@ -1,0 +1,7 @@
+#!/bin/sh
+# Uso: ./assembler caminho/Prog.asm   (gera caminho/Prog.hack)
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+if [ ! -f "$ROOT/target/classes/assembler/main/Main.class" ]; then
+    "$ROOT/build.sh" || exit 1
+fi
+exec java -cp "$ROOT/target/classes" assembler.main.Main "$@"
