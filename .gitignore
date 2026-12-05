@@ -1,0 +1,24 @@
+# Build (Maven, build.bat, VS Code)
+target/
+bin/
+out/
+*.class
+*.jar
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Sistema operacional
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# .hack gerados pelo nosso montador nos programas do Project 06.
+# As referências (geradas pelo Assembler oficial) ficam versionadas.
+tests/**/*.hack
+!tests/**/*_referencia.hack
