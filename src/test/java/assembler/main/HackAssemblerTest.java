@@ -29,6 +29,8 @@ class HackAssemblerTest {
         return new HackAssembler().assemble(resource(asm));
     }
 
+    // ---------- Etapa 1: programas sem símbolos ----------
+
     @Test
     void soma() throws IOException {
         assertEquals(resource("Soma.hack"), assemble("Soma.asm"));
@@ -44,6 +46,57 @@ class HackAssemblerTest {
         assertEquals(resource("Contagem.hack"), assemble("ContagemL.asm"));
     }
 
+    // ---------- Etapa 2: programas com símbolos ----------
+
+    @Test
+    void maiorComSimbolos() throws IOException {
+        assertEquals(resource("Maior.hack"), assemble("Maior.asm"));
+    }
+
+    @Test
+    void contagemComSimbolos() throws IOException {
+        assertEquals(resource("Contagem.hack"), assemble("Contagem.asm"));
+    }
+
+    @Test
+    void versoesComESemSimbolosSaoIdenticas() throws IOException {
+        assertEquals(assemble("MaiorL.asm"), assemble("Maior.asm"));
+        assertEquals(assemble("ContagemL.asm"), assemble("Contagem.asm"));
+    }
+
+    @Test
+    void rotuloUsadoAntesDaDeclaracao() {
+        List<String> hack = new HackAssembler().assemble(List.of(
+                "@FIM",      // 0: usado antes de declarado -> endereço 2, não variável
+                "0;JMP",     // 1
+                "(FIM)",
+                "@FIM",      // 2
+                "0;JMP"));   // 3
+        assertEquals("0000000000000010", hack.get(0));
+        assertEquals("0000000000000010", hack.get(2));
+    }
+
+    @Test
+    void variaveisAlocadasAPartirDe16NaOrdemDeAparicao() {
+        List<String> hack = new HackAssembler().assemble(List.of(
+                "@a", "@b", "@a", "@R5", "@c"));
+        assertEquals(List.of(
+                "0000000000010000",   // a = 16
+                "0000000000010001",   // b = 17
+                "0000000000010000",   // a de novo = 16
+                "0000000000000101",   // R5 = 5 (pré-definido)
+                "0000000000010010"),  // c = 18
+                hack);
+    }
+
+    @Test
+    void rotulosNaoGeramCodigo() {
+        List<String> hack = new HackAssembler().assemble(List.of("(A)", "(B)", "@A", "(C)"));
+        assertEquals(List.of("0000000000000000"), hack);
+    }
+
+    // ---------- Erros ----------
+
     @Test
     void erroInformaALinha() {
         AssemblyException e = assertThrows(AssemblyException.class,
@@ -56,5 +109,18 @@ class HackAssemblerTest {
     void valorMaiorQue15Bits() {
         assertThrows(AssemblyException.class,
                 () -> new HackAssembler().assemble(List.of("@32768")));
+    }
+
+    @Test
+    void rotuloDuplicado() {
+        AssemblyException e = assertThrows(AssemblyException.class,
+                () -> new HackAssembler().assemble(List.of("(X)", "@X", "(X)")));
+        assertEquals(3, e.getLineNumber());
+    }
+
+    @Test
+    void simboloQueComecaComDigito() {
+        assertThrows(AssemblyException.class,
+                () -> new HackAssembler().assemble(List.of("@1abc")));
     }
 }
