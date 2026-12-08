@@ -4,6 +4,14 @@ Montador (*assembler*) que traduz programas em **Assembly Hack** (`.asm`) para *
 
 Projeto da disciplina de Compiladores (capítulo 6 de *The Elements of Computing Systems*).
 
+---
+
+## 🎥 Vídeo de Apresentação e Demonstração
+
+**▶️ [Assista à demonstração completa no YouTube](https://youtu.be/lg-D3EdtlzI?is=ymc-LBu-AD3nzEGc)**
+
+---
+
 ## ☕ Linguagem
 
 - **Java 17 ou superior** (desenvolvido com o JDK *(completar com a saída de `java -version`)*)
